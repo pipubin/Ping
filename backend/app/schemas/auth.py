@@ -1,0 +1,36 @@
+"""Authentication schemas."""
+
+from pydantic import BaseModel, EmailStr
+
+
+class UserRegister(BaseModel):
+    """User registration schema."""
+    email: EmailStr
+    password: str
+
+
+class UserLogin(BaseModel):
+    """User login schema."""
+    email: EmailStr
+    password: str
+
+
+class Token(BaseModel):
+    """Token response schema."""
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+
+
+class TokenData(BaseModel):
+    """Token data schema."""
+    email: str | None = None
+
+
+class UserResponse(BaseModel):
+    """User response schema."""
+    id: int
+    email: str
+
+    class Config:
+        from_attributes = True
