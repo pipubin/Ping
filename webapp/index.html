@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Создать пинг - Ping</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            padding: 16px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .logo svg {
+            width: 32px;
+            height: 32px;
+        }
+        
+        .logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--tg-theme-text-color, #000000);
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: var(--tg-theme-hint-color, #999999);
+            margin: 0;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--tg-theme-text-color, #000000);
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--tg-theme-hint-color, #e1e1e1);
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            box-sizing: border-box;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--tg-theme-button-color, #0088cc);
+        }
+        
+        #map { 
+            height: 200px; 
+            margin: 16px 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .map-info {
+            font-size: 12px;
+            color: var(--tg-theme-hint-color, #999999);
+            text-align: center;
+            margin-top: 8px;
+        }
+        
+        .route-info {
+            background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 14px;
+        }
+        
+        .route-info.hidden {
+            display: none;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        
+        .success {
+            color: #27ae60;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        
+        .char-counter {
+            font-size: 12px;
+            color: var(--tg-theme-hint-color, #999999);
+            text-align: right;
+            margin-top: 4px;
+        }
+        
+        .loading {
+            text-align: center;
+            color: var(--tg-theme-hint-color, #999999);
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                <!-- Новый логотип для WebApp -->
+                <defs>
+                    <radialGradient id="webappPinGradient" cx="0.3" cy="0.3">
+                        <stop offset="0%" style="stop-color:#FF6B6B"/>
+                        <stop offset="70%" style="stop-color:#E53E3E"/>
+                        <stop offset="100%" style="stop-color:#C53030"/>
+                    </radialGradient>
+                </defs>
+                <!-- Основное тело кнопки -->
+                <ellipse cx="16" cy="12" rx="8" ry="5.5" fill="#C53030"/>
+                <ellipse cx="16" cy="11.5" rx="7" ry="4.5" fill="url(#webappPinGradient)"/>
+                <!-- Блик на кнопке -->
+                <ellipse cx="13" cy="9" rx="2" ry="1.5" fill="rgba(255,255,255,0.4)"/>
+                <!-- Отверстие в кнопке -->
+                <circle cx="16" cy="11.5" r="2" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="0.6"/>
+                <circle cx="16" cy="11.5" r="1.4" fill="rgba(0,0,0,0.1)"/>
+                <!-- Синий острый кончик -->
+                <polygon points="16,17 14,25 18,25" fill="#2B4C8C"/>
+                <polygon points="16,17 14.5,24 17.5,24" fill="#3B5998"/>
+            </svg>
+            <span class="logo-text">Ping</span>
+        </div>
+        <p class="subtitle">Создание пинга</p>
+    </div>
+
+    <div class="form-group">
+        <label for="city">Город:</label>
+        <select id="city">
+            <option value="Razdelnaya">Раздельная</option>
+            <option value="Odessa">Одесса</option>
+            <option value="Kyiv">Киев</option>
+            <option value="Lviv">Львов</option>
+            <option value="Kharkiv">Харьков</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="from">Откуда:</label>
+        <input type="text" id="from" placeholder="Введите адрес отправления">
+    </div>
+
+    <div class="form-group">
+        <label for="to">Куда:</label>
+        <input type="text" id="to" placeholder="Введите адрес назначения">
+    </div>
+
+    <div class="form-group">
+        <label for="bid">Ставка (Ping Coins):</label>
+        <input type="number" id="bid" min="0" step="1" placeholder="0" value="10">
+    </div>
+
+    <div id="map"></div>
+    <div class="map-info">📍 Карта обновится после ввода адресов</div>
+
+    <div id="route-info" class="route-info hidden">
+        <div id="route-distance"></div>
+        <div id="route-duration"></div>
+    </div>
+
+    <div class="form-group">
+        <label for="message">Сообщение (необязательно):</label>
+        <textarea id="message" rows="3" maxlength="500" placeholder="Опишите детали поездки..."></textarea>
+        <div class="char-counter">
+            <span id="char-count">0</span>/500
+        </div>
+    </div>
+
+    <div id="status"></div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.MainButton.setText("Создать пинг");
+        tg.MainButton.hide();
+
+        // Элементы формы
+        const fromInput = document.getElementById('from');
+        const toInput = document.getElementById('to');
+        const bidInput = document.getElementById('bid');
+        const messageInput = document.getElementById('message');
+        const citySelect = document.getElementById('city');
+        const charCount = document.getElementById('char-count');
+        const statusDiv = document.getElementById('status');
+        const routeInfo = document.getElementById('route-info');
+
+        // Координаты для маршрута
+        let fromCoords = null;
+        let toCoords = null;
+        let routeControl = null;
+
+        // Инициализация карты
+        const map = L.map('map').setView([47.45, 30.75], 10);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Счетчик символов
+        messageInput.addEventListener('input', () => {
+            const count = messageInput.value.length;
+            charCount.textContent = count;
+            charCount.style.color = count > 450 ? '#e74c3c' : 'var(--tg-theme-hint-color, #999999)';
+        });
+
+        // Геокодирование адреса
+        async function geocodeAddress(address, city) {
+            try {
+                const query = `${address}, ${city}`;
+                const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`);
+                const data = await response.json();
+                
+                if (data && data.length > 0) {
+                    return {
+                        lat: parseFloat(data[0].lat),
+                        lng: parseFloat(data[0].lon),
+                        display_name: data[0].display_name
+                    };
+                }
+                return null;
+            } catch (error) {
+                console.error('Geocoding error:', error);
+                return null;
+            }
+        }
+
+        // Построение маршрута
+        async function updateRoute() {
+            const fromAddr = fromInput.value.trim();
+            const toAddr = toInput.value.trim();
+            const city = citySelect.value;
+
+            if (!fromAddr || !toAddr) {
+                if (routeControl) {
+                    map.removeControl(routeControl);
+                    routeControl = null;
+                }
+                routeInfo.classList.add('hidden');
+                return;
+            }
+
+            statusDiv.innerHTML = '<div class="loading">🔍 Поиск маршрута...</div>';
+
+            try {
+                const [fromResult, toResult] = await Promise.all([
+                    geocodeAddress(fromAddr, city),
+                    geocodeAddress(toAddr, city)
+                ]);
+
+                if (fromResult && toResult) {
+                    fromCoords = fromResult;
+                    toCoords = toResult;
+
+                    // Удаляем старый маршрут
+                    if (routeControl) {
+                        map.removeControl(routeControl);
+                    }
+
+                    // Создаем новый маршрут
+                    routeControl = L.Routing.control({
+                        waypoints: [
+                            L.latLng(fromResult.lat, fromResult.lng),
+                            L.latLng(toResult.lat, toResult.lng)
+                        ],
+                        routeWhileDragging: false,
+                        show: false,
+                        createMarker: function(i, wp) {
+                            const color = i === 0 ? 'green' : 'red';
+                            const text = i === 0 ? 'A' : 'B';
+                            return L.marker(wp.latLng, {
+                                icon: L.divIcon({
+                                    className: 'custom-marker',
+                                    html: `<div style="background-color: ${color}; color: white; border-radius: 50%; width: 25px; height: 25px; display: flex; align-items: center; justify-content: center; font-weight: bold;">${text}</div>`,
+                                    iconSize: [25, 25]
+                                })
+                            });
+                        }
+                    }).on('routesfound', function(e) {
+                        const route = e.routes[0];
+                        const distance = (route.summary.totalDistance / 1000).toFixed(1);
+                        const duration = Math.round(route.summary.totalTime / 60);
+                        
+                        document.getElementById('route-distance').textContent = `📏 Расстояние: ${distance} км`;
+                        document.getElementById('route-duration').textContent = `⏱ Время: ~${duration} мин`;
+                        routeInfo.classList.remove('hidden');
+                        
+                        statusDiv.innerHTML = '<div class="success">✅ Маршрут построен!</div>';
+                        setTimeout(() => statusDiv.innerHTML = '', 2000);
+                    }).addTo(map);
+
+                    // Центрируем карту на маршрут
+                    const group = new L.featureGroup([
+                        L.marker([fromResult.lat, fromResult.lng]),
+                        L.marker([toResult.lat, toResult.lng])
+                    ]);
+                    map.fitBounds(group.getBounds().pad(0.1));
+
+                } else {
+                    statusDiv.innerHTML = '<div class="error">❌ Не удалось найти один или оба адреса</div>';
+                    setTimeout(() => statusDiv.innerHTML = '', 3000);
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '<div class="error">❌ Ошибка построения маршрута</div>';
+                setTimeout(() => statusDiv.innerHTML = '', 3000);
+            }
+        }
+
+        // Проверка валидности формы
+        function checkFormValidity() {
+            const isValid = fromInput.value.trim() && 
+                           toInput.value.trim() && 
+                           bidInput.value >= 0;
+            
+            if (isValid) {
+                tg.MainButton.show();
+            } else {
+                tg.MainButton.hide();
+            }
+        }
+
+        // Обработчики событий
+        [fromInput, toInput].forEach(input => {
+            input.addEventListener('input', () => {
+                checkFormValidity();
+                clearTimeout(window.routeTimeout);
+                window.routeTimeout = setTimeout(updateRoute, 1000);
+            });
+        });
+
+        citySelect.addEventListener('change', () => {
+            if (fromInput.value.trim() || toInput.value.trim()) {
+                updateRoute();
+            }
+        });
+
+        bidInput.addEventListener('input', checkFormValidity);
+
+        // Отправка данных
+        tg.MainButton.onClick(() => {
+            const payload = {
+                from: fromInput.value.trim(),
+                to: toInput.value.trim(),
+                from_lat: fromCoords ? fromCoords.lat : 0,
+                from_lng: fromCoords ? fromCoords.lng : 0,
+                to_lat: toCoords ? toCoords.lat : 0,
+                to_lng: toCoords ? toCoords.lng : 0,
+                bid_amount: parseInt(bidInput.value) || 0,
+                message: messageInput.value.trim(),
+                city: citySelect.value
+            };
+            
+            tg.sendData(JSON.stringify(payload));
+        });
+
+        // Инициализация
+        checkFormValidity();
+    </script>
+</body>
+</html>

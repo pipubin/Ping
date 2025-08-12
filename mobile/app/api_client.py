@@ -47,13 +47,13 @@ class APIClient:
     def register(self, email: str, password: str) -> bool:
         """Register a new user."""
         data = {"email": email, "password": password}
-        result = self._make_request("POST", "/auth/register", json=data)
+        result = self._make_request("POST", "/api/v1/auth/register", json=data)
         return result is not None
     
     def login(self, email: str, password: str) -> bool:
         """Login user and store tokens."""
         data = {"email": email, "password": password}
-        result = self._make_request("POST", "/auth/login", json=data)
+        result = self._make_request("POST", "/api/v1/auth/login", json=data)
         
         if result:
             self.storage.put(STORAGE_TOKEN_KEY, value=result["access_token"])
@@ -71,7 +71,7 @@ class APIClient:
     
     def get_wallet(self) -> Optional[Dict[str, Any]]:
         """Get user's wallet information."""
-        return self._make_request("GET", "/wallet/me")
+        return self._make_request("GET", "/api/v1/wallet/me")
     
     def create_ping(self, lat: float, lon: float, note: str, stake: float) -> Optional[Dict[str, Any]]:
         """Create a new ping."""
@@ -81,12 +81,12 @@ class APIClient:
             "note": note,
             "stake": stake
         }
-        return self._make_request("POST", "/pings", json=data)
+        return self._make_request("POST", "/api/v1/pings", json=data)
     
     def get_nearby_pings(self, lat: float, lon: float, radius: float = 10.0) -> Optional[list]:
         """Get nearby pings."""
         params = {"lat": lat, "lon": lon, "radius": radius}
-        return self._make_request("GET", "/pings/near", params=params)
+        return self._make_request("GET", "/api/v1/pings/near", params=params)
     
     def is_authenticated(self) -> bool:
         """Check if user is authenticated."""

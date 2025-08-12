@@ -1,3 +1,10 @@
-.venv/
+# Python
 __pycache__/
 *.pyc
+.venv/
+.env
+
+# Node/Front (если вдруг появится)
+node_modules/
+dist/
+build/

@@ -27,3 +27,24 @@ def get_my_wallet(
         )
     
     return wallet
+
+
+@router.get("/{telegram_user_id}", response_model=WalletResponse)
+def get_wallet_by_telegram_id(
+    telegram_user_id: int,
+    db: Session = Depends(get_db)
+):
+    """Get wallet by Telegram user ID."""
+    user = db.query(User).filter(User.telegram_user_id == telegram_user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    wallet = db.query(Wallet).filter(Wallet.user_id == user.id).first()
+    if not wallet:
+        # Create wallet if it doesn't exist
+        wallet = Wallet(user_id=user.id, balance=100)
+        db.add(wallet)
+        db.commit()
+        db.refresh(wallet)
+    
+    return wallet

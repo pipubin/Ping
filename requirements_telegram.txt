@@ -1,0 +1,7 @@
+# Telegram bot requirements
+aiogram==3.1.1
+aiohttp==3.8.6
+aiofiles==23.2.1
+
+# FastAPI already included in main requirements
+# We just need the bot-specific packages

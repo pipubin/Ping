@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     """Application settings."""
 
     # Database
-    DATABASE_URL: str = "postgresql://ping_user:ping_password@localhost:5432/ping_db"
+    DATABASE_URL: str = "sqlite:///./test.db"
 
     # JWT
     JWT_SECRET_KEY: str = "your-super-secret-jwt-key-change-in-production"
@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     PORT: int = 8000
 
     # CORS
-    CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://127.0.0.1:3000", "http://127.0.0.1:18000"]
 
     class Config:
         """Pydantic config."""

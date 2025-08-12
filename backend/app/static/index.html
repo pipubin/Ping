@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ping - Mutual Assistance System</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <svg class="logo-pin" width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                    <!-- Новый логотип по дизайну пользователя -->
+                    <defs>
+                        <radialGradient id="newPinGradient" cx="0.3" cy="0.3">
+                            <stop offset="0%" style="stop-color:#FF6B6B"/>
+                            <stop offset="70%" style="stop-color:#E53E3E"/>
+                            <stop offset="100%" style="stop-color:#C53030"/>
+                        </radialGradient>
+                    </defs>
+                    <!-- Основное тело кнопки -->
+                    <ellipse cx="20" cy="16" rx="10" ry="7" fill="#C53030"/>
+                    <ellipse cx="20" cy="15" rx="9" ry="6" fill="url(#newPinGradient)"/>
+                    <!-- Блик на кнопке -->
+                    <ellipse cx="16" cy="12" rx="3" ry="2" fill="rgba(255,255,255,0.4)"/>
+                    <!-- Отверстие в кнопке -->
+                    <circle cx="20" cy="15" r="2.5" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="0.8"/>
+                    <circle cx="20" cy="15" r="1.8" fill="rgba(0,0,0,0.1)"/>
+                    <!-- Синий острый кончик -->
+                    <polygon points="20,22 17,32 23,32" fill="#2B4C8C"/>
+                    <polygon points="20,22 18,31 22,31" fill="#3B5998"/>
+                </svg>
+                Ping
+            </h1>
+            <p>Mutual Assistance System</p>
+        </div>
+
+        <!-- Authentication Form -->
+        <div id="auth-section" class="auth-section">
+            <div class="form-container">
+                <h2>Login / Register</h2>
+                
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" placeholder="example@email.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <div class="password-input-container">
+                        <input type="password" id="password" placeholder="Minimum 6 characters" required>
+                        <button type="button" id="togglePwd" class="toggle-password" aria-label="Show password">👁️</button>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button id="register-btn" class="btn btn-primary">Register</button>
+                    <button id="login-btn" class="btn btn-secondary">Login</button>
+                </div>
+                
+                <div id="auth-message" class="message"></div>
+            </div>
+        </div>
+
+        <!-- User Profile -->
+        <div id="profile-section" class="profile-section" style="display: none;">
+            <div class="profile-container">
+                <div class="profile-header">
+                    <h2>👤 User Profile</h2>
+                    <button id="logout-btn" class="btn btn-danger">Logout</button>
+                </div>
+                
+                <!-- Interactive Map -->
+                <div class="map-container">
+                    <div class="map-header">
+                        <svg class="map-logo" width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Новый логотип для карты по дизайну пользователя -->
+                            <defs>
+                                <radialGradient id="mapPinGradient" cx="0.3" cy="0.3">
+                                    <stop offset="0%" style="stop-color:#FF6B6B"/>
+                                    <stop offset="70%" style="stop-color:#E53E3E"/>
+                                    <stop offset="100%" style="stop-color:#C53030"/>
+                                </radialGradient>
+                            </defs>
+                            <!-- Основное тело кнопки -->
+                            <ellipse cx="16" cy="12" rx="8" ry="5.5" fill="#C53030"/>
+                            <ellipse cx="16" cy="11.5" rx="7" ry="4.5" fill="url(#mapPinGradient)"/>
+                            <!-- Блик на кнопке -->
+                            <ellipse cx="13" cy="9" rx="2" ry="1.5" fill="rgba(255,255,255,0.4)"/>
+                            <!-- Отверстие в кнопке -->
+                            <circle cx="16" cy="11.5" r="2" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="0.6"/>
+                            <circle cx="16" cy="11.5" r="1.4" fill="rgba(0,0,0,0.1)"/>
+                            <!-- Синий острый кончик -->
+                            <polygon points="16,17 14,25 18,25" fill="#2B4C8C"/>
+                            <polygon points="16,17 14.5,24 17.5,24" fill="#3B5998"/>
+                        </svg>
+                        <h3>Ping Map</h3>
+                    </div>
+                    <div class="map-search-container">
+                        <div class="search-input-container">
+                            <input type="text" id="search-input" placeholder="Search streets, cities..." class="search-input">
+                            <button type="button" id="search-btn" class="search-btn" aria-label="Search">🔍</button>
+                        </div>
+                        <div id="search-results" class="search-results"></div>
+                    </div>
+                    
+                    <!-- Route Panel -->
+                    <div id="ping-panel" class="ping-panel">
+                        <div class="route-row">
+                            <select id="citySelector" class="route-input city-selector">
+                                <option value="Razdelnaya">Razdelnaya</option>
+                                <option value="Odessa">Odessa</option>
+                                <option value="Kyiv">Kyiv</option>
+                                <option value="Lviv">Lviv</option>
+                                <option value="Kharkiv">Kharkiv</option>
+                            </select>
+                        </div>
+                        <div class="route-row">
+                            <input id="fromInput" placeholder="From: street name, number" class="route-input">
+                            <input id="toInput" placeholder="To: street name, number" class="route-input">
+                        </div>
+                                        <div class="route-row">
+                    <input id="bidInput" type="number" min="0" step="1" placeholder="Bid amount, Ping Coins" class="route-input">
+                    <button id="routeBtn" class="route-btn">Build Route</button>
+                    <button id="createPingBtn" class="create-ping-btn">Create Ping</button>
+                </div>
+                <div class="extra-wrap">
+                    <button id="toggleExtra" type="button" class="link-btn">Additional Info</button>
+                    <div id="extraBox" class="extra-box" hidden>
+                        <label for="messageInput" class="lbl">Message for Ping</label>
+                        <textarea id="messageInput" rows="3" maxlength="500" placeholder="Example: Need help with moving, 2 boxes, carry to 3rd floor."></textarea>
+                        <div class="muted"><span id="msgCount">0</span>/500</div>
+                    </div>
+                </div>
+                    </div>
+                    
+                    <div id="map" class="map"></div>
+                    <div class="map-info">
+                        <p>🗺️ Select addresses in the fields above, then click "Build Route"</p>
+                        <div id="map-status" class="map-status">Loading map...</div>
+                    </div>
+                </div>
+                
+                <div class="profile-info">
+                    <div class="info-card">
+                        <h3>💰 Wallet</h3>
+                        <div id="wallet-info" class="wallet-info">
+                            <div class="loading">Loading...</div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3>📊 Statistics</h3>
+                        <div class="stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Status:</span>
+                                <span class="stat-value" id="user-status">Active</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Email:</span>
+                                <span class="stat-value" id="user-email">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">My Pings:</span>
+                                <span class="stat-value" id="user-pings-count">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                                            <div class="actions">
+                                <button id="refresh-wallet-btn" class="btn btn-outline">🔄 Refresh Balance</button>
+                                <button id="my-pings-btn" class="btn btn-outline" onclick="toggleMyPings()">📌 My Pings</button>
+                                <button id="test-api-btn" class="btn btn-outline">🧪 Test API</button>
+                            </div>
+                            
+                            <!-- My Pings Section -->
+                            <div class="info-card" id="my-pings-section" style="display: none;">
+                                <h3>📌 My Pings</h3>
+                                <div id="myPings" class="my-pings-list">
+                                    <div class="loading">Loading Pings list...</div>
+                                </div>
+                                <div class="ping-actions">
+                                    <button id="hide-pings-btn" class="btn btn-outline">Hide</button>
+                                </div>
+                            </div>
+                
+                <div id="profile-message" class="message"></div>
+            </div>
+        </div>
+
+        <!-- API Tests -->
+        <div id="api-test-section" class="api-test-section" style="display: none;">
+            <div class="test-container">
+                <h3>🧪 API Testing</h3>
+                <div class="test-buttons">
+                    <button id="test-health-btn" class="btn btn-small">Health Check</button>
+                    <button id="test-wallet-btn" class="btn btn-small">Wallet Info</button>
+                    <button id="test-pings-btn" class="btn btn-small">Nearby Pings</button>
+                </div>
+                <div id="api-results" class="api-results">
+                    <pre id="api-output"></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Ping MVP - Stage 1 | FastAPI + HTML/CSS/JS</p>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+    <script src="/static/script.js"></script>
+</body>
+</html>

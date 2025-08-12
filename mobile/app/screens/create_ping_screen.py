@@ -34,13 +34,29 @@ class CreatePingScreen(BoxLayout):
         )
         self.add_widget(title)
         
-        # Location info (simulated for now)
-        location_label = Label(
-            text=f"Location: {DEFAULT_LAT:.4f}, {DEFAULT_LON:.4f}",
+        # From address
+        from_label = Label(text="Откуда:", size_hint_y=None, height=30)
+        self.add_widget(from_label)
+        
+        self.from_input = TextInput(
+            hint_text="Название улицы, номер",
+            multiline=False,
             size_hint_y=None,
             height=40
         )
-        self.add_widget(location_label)
+        self.add_widget(self.from_input)
+        
+        # To address
+        to_label = Label(text="Куда:", size_hint_y=None, height=30)
+        self.add_widget(to_label)
+        
+        self.to_input = TextInput(
+            hint_text="Название улицы, номер",
+            multiline=False,
+            size_hint_y=None,
+            height=40
+        )
+        self.add_widget(self.to_input)
         
         # Note input
         note_label = Label(text="Description:", size_hint_y=None, height=30)
@@ -92,42 +108,57 @@ class CreatePingScreen(BoxLayout):
         """Create a new ping."""
         note = self.note_input.text.strip()
         stake_text = self.stake_input.text.strip()
+        from_address = self.from_input.text.strip()
+        to_address = self.to_input.text.strip()
         
         if not note:
-            self.show_popup("Error", "Please enter a description")
+            self.show_popup("Ошибка", "Пожалуйста, введите описание")
+            return
+        
+        if not from_address:
+            self.show_popup("Ошибка", "Пожалуйста, укажите адрес откуда")
+            return
+            
+        if not to_address:
+            self.show_popup("Ошибка", "Пожалуйста, укажите адрес куда")
             return
         
         if not stake_text:
-            self.show_popup("Error", "Please enter a stake amount")
+            self.show_popup("Ошибка", "Пожалуйста, введите сумму ставки")
             return
         
         try:
             stake = float(stake_text)
             if stake <= 0:
-                self.show_popup("Error", "Stake must be greater than 0")
+                self.show_popup("Ошибка", "Ставка должна быть больше 0")
                 return
         except ValueError:
-            self.show_popup("Error", "Please enter a valid stake amount")
+            self.show_popup("Ошибка", "Пожалуйста, введите корректную сумму ставки")
             return
         
-        self.status_label.text = "Creating ping..."
+        self.status_label.text = "Создание пинга..."
+        
+        # Add address information to the note
+        full_note = f"Откуда: {from_address}\nКуда: {to_address}\n\nОписание: {note}"
         
         # Use default location for now (in real app, get from GPS)
         result = self.api_client.create_ping(
             lat=DEFAULT_LAT,
             lon=DEFAULT_LON,
-            note=note,
+            note=full_note,
             stake=stake
         )
         
         if result:
-            self.status_label.text = "Ping created successfully!"
-            self.show_popup("Success", "Your ping has been created and is now visible to other users.")
+            self.status_label.text = "Пинг успешно создан!"
+            self.show_popup("Успех", "Ваш пинг создан и теперь виден другим пользователям.")
             # Clear form
             self.note_input.text = ""
             self.stake_input.text = ""
+            self.from_input.text = ""
+            self.to_input.text = ""
         else:
-            self.status_label.text = "Failed to create ping"
+            self.status_label.text = "Не удалось создать пинг"
     
     def go_back(self, instance):
         """Go back to map screen."""

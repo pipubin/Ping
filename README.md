@@ -70,6 +70,8 @@ ping/
 
 The backend will be available at: http://localhost:8000
 
+**Frontend will be available at: http://localhost:8000/ (HTML/CSS/JS interface)**
+
 ### Mobile App Setup
 
 1. **Navigate to mobile directory:**
@@ -128,19 +130,31 @@ make test
 You can test the API using curl or any HTTP client:
 
 ```bash
+# Set base URL for convenience
+BASE="http://localhost:8000/api/v1"
+
 # Health check
-curl http://localhost:8000/health
+curl $BASE/health
 
 # Register user
-curl -X POST http://localhost:8000/auth/register \
+curl -X POST $BASE/auth/register \
   -H "Content-Type: application/json" \
   -d '{"email": "test@example.com", "password": "password123"}'
 
 # Login
-curl -X POST http://localhost:8000/auth/login \
+curl -X POST $BASE/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email": "test@example.com", "password": "password123"}'
 ```
+
+## 🌐 Web Frontend Usage
+
+**Open http://localhost:8000/ in your browser**
+
+1. **Registration:** Enter email and password, click "Зарегистрироваться"
+2. **Login:** Enter credentials, click "Войти"
+3. **Profile:** View wallet balance and user info
+4. **API Testing:** Use built-in API test buttons to verify backend functionality
 
 ## 📱 Mobile App Usage
 
@@ -157,6 +171,7 @@ curl -X POST http://localhost:8000/auth/login \
 - ✅ Create and view pings on map
 - ✅ OpenStreetMap integration via Leaflet
 - ✅ Basic mobile UI with Kivy
+- ✅ **Web frontend with HTML/CSS/JS**
 
 ### Stub Features (Coming in Later Stages)
 
@@ -205,18 +220,18 @@ buildozer android debug
 ## 🌐 API Endpoints
 
 ### Authentication
-- `POST /auth/register` - Register new user
-- `POST /auth/login` - Login user
+- `POST /api/v1/auth/register` - Register new user
+- `POST /api/v1/auth/login` - Login user
 
 ### Wallet
-- `GET /wallet/me` - Get current user's wallet
+- `GET /api/v1/wallet/me` - Get current user's wallet
 
 ### Pings
-- `POST /pings` - Create new ping
-- `GET /pings/near` - Get nearby pings
+- `POST /api/v1/pings` - Create new ping
+- `GET /api/v1/pings/near` - Get nearby pings
 
 ### Health
-- `GET /health` - Health check
+- `GET /api/v1/health` - Health check
 
 ## 🗄️ Database Schema
 
@@ -227,15 +242,25 @@ buildozer android debug
 
 ## 📋 Smoke Test Checklist
 
+### Backend
 1. ✅ Start PostgreSQL container
 2. ✅ Run backend migrations
 3. ✅ Start backend server
-4. ✅ Register new user via mobile app
-5. ✅ Login with credentials
-6. ✅ View wallet balance (100 Ping Coins)
-7. ✅ Create a new ping
-8. ✅ See ping appear on map
-9. ✅ View nearby pings
+
+### Web Frontend (Recommended)
+4. ✅ Open http://localhost:8000/ in browser
+5. ✅ Register new user via web interface
+6. ✅ Login with credentials
+7. ✅ View wallet balance (100 Ping Coins)
+8. ✅ Test API endpoints using built-in test buttons
+
+### Mobile App (Alternative)
+9. ✅ Register new user via mobile app
+10. ✅ Login with credentials
+11. ✅ View wallet balance (100 Ping Coins)
+12. ✅ Create a new ping
+13. ✅ See ping appear on map
+14. ✅ View nearby pings
 
 ## ⚠️ Known Limitations (Stage 1)
 
